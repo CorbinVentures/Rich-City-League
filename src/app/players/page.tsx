@@ -6,7 +6,22 @@ import { getPublicClient } from '@/lib/public-data';
 import type { PublicPlayer } from '@/types/database';
 import { FaArrowRight, FaBasketball, FaUsers } from 'react-icons/fa6';
 
-export const metadata: Metadata = { title:{ absolute:'Richmond Basketball Players | RCL Player Directory' }, description:'Explore active Rich City League basketball players, team rosters, positions and player profiles from Richmond, Virginia.', alternates:{canonical:'/players'} };
+const PLAYER_DIRECTORY_TITLE = 'Richmond Basketball Players | RCL Player Directory';
+const PLAYER_DIRECTORY_DESCRIPTION = 'Explore active Rich City League basketball players, team rosters, positions and player profiles from Richmond, Virginia.';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const client = getPublicClient();
+  if (!client) {
+    return { title: { absolute: PLAYER_DIRECTORY_TITLE }, description: PLAYER_DIRECTORY_DESCRIPTION, alternates: { canonical: '/players' }, robots: { index: false, follow: true } };
+  }
+  const { error } = await client.from('public_players').select('id').limit(1);
+  return {
+    title: { absolute: PLAYER_DIRECTORY_TITLE },
+    description: PLAYER_DIRECTORY_DESCRIPTION,
+    alternates: { canonical: '/players' },
+    ...(error ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export const revalidate = 60;
 
